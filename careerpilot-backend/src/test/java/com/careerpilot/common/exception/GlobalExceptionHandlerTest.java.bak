@@ -1,0 +1,33 @@
+package com.careerpilot.common.exception;
+
+import com.careerpilot.common.ApiResponse;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class GlobalExceptionHandlerTest {
+
+    private GlobalExceptionHandler globalExceptionHandler;
+
+    @BeforeEach
+    void setUp() {
+        globalExceptionHandler = new GlobalExceptionHandler();
+    }
+
+    @Test
+    @DisplayName("Should return a generic 500 response without leaking exception details")
+    void shouldReturnGenericServerErrorWithoutLeakingDetails() {
+        RuntimeException exception = new RuntimeException("SQL detail: password=SecretValue; stack trace hidden");
+        ResponseEntity<ApiResponse<Void>> response = globalExceptionHandler.handleGeneralException(exception);
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+        assertNotNull(response.getBody());
+        assertFalse(response.getBody().isSuccess());
+        assertEquals("An unexpected error occurred", response.getBody().getMessage());
+        assertNull(response.getBody().getData());
+    }
+}

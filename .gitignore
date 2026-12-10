@@ -1,0 +1,26 @@
+# Dependencies and build outputs
+node_modules/
+dist/
+dist-ssr/
+target/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+.neon
+
+# Local H2 database
+data/
+**/data/
+*.mv.db
+*.trace.db
+*.lock.db
+
+# IDE and operating system
+.vscode/
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+*.log

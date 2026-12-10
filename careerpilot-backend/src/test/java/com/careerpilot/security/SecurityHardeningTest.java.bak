@@ -1,0 +1,79 @@
+package com.careerpilot.security;
+
+import com.careerpilot.module.application.dto.JobDto;
+import com.careerpilot.module.application.service.JobService;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+import java.util.UUID;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+class SecurityHardeningTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @MockitoBean
+    private JobService jobService;
+
+    @Test
+    @DisplayName("Should reject unauthenticated access to protected user endpoint")
+    void shouldRejectUnauthenticatedUserAccess() throws Exception {
+        mockMvc.perform(get("/api/v1/users/me")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @DisplayName("Should reject unauthenticated job creation")
+    void shouldRejectUnauthenticatedJobCreation() throws Exception {
+        mockMvc.perform(post("/api/v1/jobs").contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @DisplayName("Should expose only health publicly via actuator")
+    void shouldExposeOnlyHealthPublicly() throws Exception {
+        mockMvc.perform(get("/actuator/health")).andExpect(status().isOk());
+        mockMvc.perform(get("/actuator/env")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    @DisplayName("Should forbid normal user from creating job listing")
+    void shouldForbidNormalUserCreatingJob() throws Exception {
+        mockMvc.perform(post("/api/v1/jobs").contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    @DisplayName("Should allow admin to create job listing")
+    void shouldAllowAdminCreatingJob() throws Exception {
+        JobDto created = JobDto.builder()
+                .id(UUID.randomUUID())
+                .title("Backend Engineer")
+                .companyName("Cloud Inc")
+                .build();
+        when(jobService.createJob(any(JobDto.class))).thenReturn(created);
+
+        mockMvc.perform(post("/api/v1/jobs").contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isCreated());
+
+        verify(jobService, times(1)).createJob(any(JobDto.class));
+    }
+}

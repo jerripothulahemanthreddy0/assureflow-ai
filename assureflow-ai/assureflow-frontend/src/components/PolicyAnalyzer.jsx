@@ -69,7 +69,7 @@ const extractErrorMessage = (err, fallback) => {
   return fallback;
 };
 
-export function PolicyAnalyzer() {
+export function PolicyAnalyzer({ onDataChange }) {
   const [policies, setPolicies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -147,6 +147,7 @@ export function PolicyAnalyzer() {
       setPolicyTitle('');
       setSelectedPolicy(uploaded);
       await loadPolicies(uploaded.id);
+      if (onDataChange) onDataChange();
     } catch (err) {
       setError(extractErrorMessage(err, 'Failed to upload policy PDF.'));
     } finally {
@@ -167,6 +168,7 @@ export function PolicyAnalyzer() {
           : `Completed rule-based analysis for "${analyzed.policyTitle}".`
       );
       await loadPolicies(analyzed.id);
+      if (onDataChange) onDataChange();
     } catch (err) {
       setError(extractErrorMessage(err, 'Failed to analyze policy document.'));
     } finally {
@@ -197,6 +199,7 @@ export function PolicyAnalyzer() {
       setSuccessMsg(`Policy findings marked as ${updated.reviewStatus} by ${updated.reviewedBy}.`);
       setReviewForm({ reviewedBy: '', reviewerComments: '' });
       await loadPolicies(updated.id);
+      if (onDataChange) onDataChange();
     } catch (err) {
       setReviewError(extractErrorMessage(err, 'Failed to submit human review.'));
     } finally {

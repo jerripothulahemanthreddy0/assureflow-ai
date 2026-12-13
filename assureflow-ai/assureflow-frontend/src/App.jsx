@@ -1,18 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import {
-  Cpu,
-  AlertTriangle,
-  FileCheck2,
-  ClipboardList,
-  Activity,
-  Server,
-  Database,
-  Clock,
-} from 'lucide-react';
+import { Server, Database, Clock } from 'lucide-react';
 import { Sidebar, NAV_ITEMS } from './components/Sidebar';
 import { Header } from './components/Header';
-import { KpiCard } from './components/KpiCard';
-import { SectionPanel } from './components/SectionPanel';
+import { ExecutiveDashboard } from './components/ExecutiveDashboard';
 import { AiSystemInventory } from './components/AiSystemInventory';
 import { RiskAssessmentEngine } from './components/RiskAssessmentEngine';
 import { AuditEvidenceAutomation } from './components/AuditEvidenceAutomation';
@@ -28,6 +18,7 @@ export function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [activityLog, setActivityLog] = useState([]);
+  const [dashboardRefreshToken, setDashboardRefreshToken] = useState(0);
 
   const loadHealth = async () => {
     try {
@@ -62,23 +53,27 @@ export function App() {
     }
   };
 
+  const refreshOverview = () => {
+    loadHealth();
+    setDashboardRefreshToken((prev) => prev + 1);
+  };
+
   useEffect(() => {
     loadHealth();
   }, []);
 
   const currentNav = NAV_ITEMS.find((item) => item.id === activeSection) || NAV_ITEMS[0];
-  const metrics = health?.metrics || {
-    aiSystems: 0,
-    riskAssessments: 0,
-    auditEvidence: 0,
-    riskRegisterItems: 0,
-  };
 
   return (
     <div className="min-h-screen bg-slate-50 flex">
       <Sidebar
         activeSection={activeSection}
-        onSelectSection={setActiveSection}
+        onSelectSection={(section) => {
+          setActiveSection(section);
+          if (section === 'overview') {
+            refreshOverview();
+          }
+        }}
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
       />
@@ -89,7 +84,7 @@ export function App() {
           health={health}
           loading={loading}
           error={error}
-          onRefresh={loadHealth}
+          onRefresh={refreshOverview}
           onOpenSidebar={() => setSidebarOpen(true)}
         />
 
@@ -134,103 +129,33 @@ export function App() {
             )}
           </div>
 
-          {/* Overview KPI Cards (Backed by real repository counts) */}
+          {/* GRC Executive Dashboard */}
           {activeSection === 'overview' && (
-            <>
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-                <KpiCard
-                  label="AI System Inventory"
-                  value={metrics.aiSystems}
-                  subtitle="Registered AI systems in MySQL"
-                  icon={Cpu}
-                  accent="blue"
-                />
-                <KpiCard
-                  label="Risk Assessments"
-                  value={metrics.riskAssessments}
-                  subtitle={
-                    health?.latestRiskSeverity
-                      ? `Latest severity: ${health.latestRiskSeverity}`
-                      : 'Recorded GRC evaluations'
-                  }
-                  icon={AlertTriangle}
-                  accent="amber"
-                />
-                <KpiCard
-                  label="Audit Evidence"
-                  value={metrics.auditEvidence}
-                  subtitle="Collected compliance artifacts"
-                  icon={FileCheck2}
-                  accent="emerald"
-                />
-                <KpiCard
-                  label="Risk Register"
-                  value={metrics.riskRegisterItems}
-                  subtitle="Tracked mitigation items"
-                  icon={ClipboardList}
-                  accent="navy"
-                />
-              </div>
-
-              <div className="grid lg:grid-cols-2 gap-6">
-                <SectionPanel
-                  title="AI System Inventory"
-                  description="Catalog of enterprise AI models and risk tiers"
-                  count={metrics.aiSystems}
-                  icon={Cpu}
-                  columns={['System Name', 'Department', 'Risk Tier', 'Compliance']}
-                  emptyMessage="Phase 1 schema is ready in MySQL. System registration CRUD will be added in Phase 2."
-                />
-                <SectionPanel
-                  title="Risk Register"
-                  description="Identified AI risks and mitigation owners"
-                  count={metrics.riskRegisterItems}
-                  icon={ClipboardList}
-                  columns={['Risk Title', 'Severity', 'Owner', 'Status']}
-                  emptyMessage="Phase 1 schema is ready in MySQL. Risk Register CRUD will be added in Phase 2."
-                />
-              </div>
-
-              <div className="bg-white rounded-xl border border-slate-200 shadow-2xs p-5">
-                <div className="flex items-center gap-2 mb-3">
-                  <Activity className="w-4 h-4 text-blue-700" />
-                  <h2 className="text-sm font-bold text-slate-900">Recent Activity (Live Health Checks)</h2>
-                </div>
-                {activityLog.length === 0 ? (
-                  <p className="text-xs text-slate-500">No health checks recorded yet.</p>
-                ) : (
-                  <ul className="divide-y divide-slate-100 text-xs">
-                    {activityLog.map((item) => (
-                      <li key={item.id} className="py-2.5 flex items-center justify-between gap-4">
-                        <span className="font-medium text-slate-800">{item.event}</span>
-                        <span className="font-mono text-[11px] text-slate-500 shrink-0">
-                          {new Date(item.timestamp).toLocaleTimeString()}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            </>
+            <ExecutiveDashboard
+              refreshToken={dashboardRefreshToken}
+              onNavigate={setActiveSection}
+            />
           )}
 
           {activeSection === 'inventory' && (
-            <AiSystemInventory onDataChange={loadHealth} />
+            <AiSystemInventory onDataChange={refreshOverview} />
           )}
 
           {activeSection === 'assessments' && (
-            <RiskAssessmentEngine onDataChange={loadHealth} />
+            <RiskAssessmentEngine onDataChange={refreshOverview} />
           )}
 
           {activeSection === 'evidence' && (
-            <AuditEvidenceAutomation onDataChange={loadHealth} />
+            <AuditEvidenceAutomation onDataChange={refreshOverview} />
           )}
 
           {activeSection === 'register' && (
-            <RiskRegisterManager onDataChange={loadHealth} />
+            <RiskRegisterManager onDataChange={refreshOverview} />
           )}
 
-          {activeSection === 'policies' && <PolicyAnalyzer />}
+          {activeSection === 'policies' && (
+            <PolicyAnalyzer onDataChange={refreshOverview} />
+          )}
 
           {activeSection === 'activity' && (
             <div className="bg-white rounded-xl border border-slate-200 shadow-2xs p-5 space-y-4">

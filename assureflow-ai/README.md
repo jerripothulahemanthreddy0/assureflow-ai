@@ -57,3 +57,10 @@ npm run build
 npm run dev
 ```
 Open `http://localhost:5173` in your browser.
+## Development Workflow
+
+1. Create a feature branch for each new feature.
+2. Implement and test the changes.
+3. Push the feature branch to GitHub.
+4. Open a Pull Request for review.
+5. Merge approved changes into the main branch.

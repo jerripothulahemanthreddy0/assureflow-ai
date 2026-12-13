@@ -7,6 +7,7 @@ import {
   FileCheck2,
   ClipboardList,
   Activity,
+  FileSearch,
   X,
 } from 'lucide-react';
 
@@ -16,6 +17,7 @@ export const NAV_ITEMS = [
   { id: 'assessments', label: 'Risk Assessment', icon: AlertTriangle },
   { id: 'evidence', label: 'Audit Evidence', icon: FileCheck2 },
   { id: 'register', label: 'Risk Register', icon: ClipboardList },
+  { id: 'policies', label: 'Policy Analyzer', icon: FileSearch },
   { id: 'activity', label: 'Recent Activity', icon: Activity },
 ];
 

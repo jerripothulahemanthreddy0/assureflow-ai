@@ -8,6 +8,7 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.Instant;
@@ -53,6 +54,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(GitHubIntegrationException.class)
     public ResponseEntity<Map<String, Object>> handleGitHubIntegration(GitHubIntegrationException ex) {
         return buildResponse(ex.getStatus(), ex.getMessage(), null);
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<Map<String, Object>> handleMaxUploadSize(MaxUploadSizeExceededException ex) {
+        return buildResponse(HttpStatus.PAYLOAD_TOO_LARGE, "Uploaded file exceeds the maximum allowed 10 MB limit.", null);
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)

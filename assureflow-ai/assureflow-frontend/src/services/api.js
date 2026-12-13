@@ -99,4 +99,61 @@ export const checkGitHubHealth = async () => {
   return response.data;
 };
 
+export const getRiskRegisterItems = async (filters = {}) => {
+  const params = {};
+  if (filters.query && filters.query.trim()) params.query = filters.query.trim();
+  if (filters.severity && filters.severity !== 'ALL') params.severity = filters.severity;
+  if (filters.status && filters.status !== 'ALL') params.status = filters.status;
+  if (filters.riskCategory && filters.riskCategory !== 'ALL') params.riskCategory = filters.riskCategory;
+  const response = await api.get('/risk-register', { params });
+  return response.data;
+};
+
+export const getRiskRegisterItemById = async (id) => {
+  const response = await api.get(`/risk-register/${id}`);
+  return response.data;
+};
+
+export const createRiskRegisterItem = async (payload) => {
+  const response = await api.post('/risk-register', payload);
+  return response.data;
+};
+
+export const updateRiskRegisterItem = async (id, payload) => {
+  const response = await api.put(`/risk-register/${id}`, payload);
+  return response.data;
+};
+
+export const deleteRiskRegisterItem = async (id) => {
+  await api.delete(`/risk-register/${id}`);
+};
+
+export const getPolicies = async () => {
+  const response = await api.get('/policies');
+  return response.data;
+};
+
+export const getPolicyById = async (id) => {
+  const response = await api.get(`/policies/${id}`);
+  return response.data;
+};
+
+export const uploadPolicy = async (formData) => {
+  const response = await api.post('/policies/upload', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+    timeout: 30000,
+  });
+  return response.data;
+};
+
+export const analyzePolicy = async (id) => {
+  const response = await api.post(`/policies/${id}/analyze`, null, { timeout: 30000 });
+  return response.data;
+};
+
+export const reviewPolicy = async (id, payload) => {
+  const response = await api.patch(`/policies/${id}/review`, payload);
+  return response.data;
+};
+
 export default api;

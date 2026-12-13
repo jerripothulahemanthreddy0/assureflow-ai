@@ -16,6 +16,8 @@ import { SectionPanel } from './components/SectionPanel';
 import { AiSystemInventory } from './components/AiSystemInventory';
 import { RiskAssessmentEngine } from './components/RiskAssessmentEngine';
 import { AuditEvidenceAutomation } from './components/AuditEvidenceAutomation';
+import { RiskRegisterManager } from './components/RiskRegisterManager';
+import { PolicyAnalyzer } from './components/PolicyAnalyzer';
 import { fetchHealthStatus } from './services/api';
 
 export function App() {
@@ -225,15 +227,10 @@ export function App() {
           )}
 
           {activeSection === 'register' && (
-            <SectionPanel
-              title="Risk Register"
-              description="Active AI risk findings, mitigation plans, and assigned owners"
-              count={metrics.riskRegisterItems}
-              icon={ClipboardList}
-              columns={['Risk Title', 'Severity', 'Mitigation Plan', 'Status']}
-              emptyMessage="Database table risk_register is initialized. Risk tracking endpoints will be implemented in Phase 2."
-            />
+            <RiskRegisterManager onDataChange={loadHealth} />
           )}
+
+          {activeSection === 'policies' && <PolicyAnalyzer />}
 
           {activeSection === 'activity' && (
             <div className="bg-white rounded-xl border border-slate-200 shadow-2xs p-5 space-y-4">

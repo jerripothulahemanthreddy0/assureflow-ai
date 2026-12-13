@@ -91,9 +91,9 @@ export function Sidebar({ activeSection, onSelectSection, isOpen, onClose }) {
         {/* Phase Indicator */}
         <div className="p-4 border-t border-slate-800/80">
           <div className="rounded-lg bg-slate-900/80 border border-slate-800 p-3">
-            <p className="text-[11px] font-semibold text-blue-300">Phase 1 Foundation</p>
+            <p className="text-[11px] font-semibold text-blue-300">AssureFlow AI GRC</p>
             <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
-              Spring Boot 3 + MySQL + React GRC Architecture
+              Spring Boot 3 + MySQL + React GRC Platform
             </p>
           </div>
         </div>
